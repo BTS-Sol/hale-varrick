@@ -60,7 +60,8 @@ Rules for materials:
 
 ## Design
 
-- Light, cool and tidy, like a test laboratory. The counterpart to the near-black TNS site.
+- Light, cool and tidy, like a test laboratory. The counterpart to the near-black TNS site. Dark rooms are the exception: only where a material works with light, heat or radiation (`.dim`).
+- The rendered pictures carry the pages: full-bleed, no frames, no shadows, no overlays on top of the specimen. The room around a picture takes its tone, and the picture fades into it.
 - Orange (`--limit`) marks the limit of something. Do not use it for buttons, links or decoration.
 - IBM Plex Sans Condensed for headings and names, IBM Plex Sans for text. Both are served from `assets/fonts/`.
 - The logo is a load curve that ends in an orange point. Every material has its own curve in the same style.
@@ -68,8 +69,17 @@ Rules for materials:
 ## Code
 
 - `js/curves.js`: limit curve per material. The small curves in `index.html` and the Triad curves in `catalogue.html` are written into the HTML and must be changed there too.
-- `js/specimens.js`: one entry per material with button text, duration, `elastic` (load up to which it recovers), reading, replies and `draw()`.
-- `js/bench.js`: hold, release, recover, fail. Works with pointer, touch and keyboard. With reduced motion there is no idle animation.
-- `js/site.js`: menu, headline test, replies to clicks on removed passages, contact form.
+- `js/specimens.js`: one entry per material with button text, duration, `elastic` (load up to which it recovers), reading and replies.
+- `js/reel.js`: plays a rendered sequence on a canvas. Streams the file, decodes a few frames ahead, keeps few in memory.
+- `js/bench.js`: hold, release, recover, fail. The load picks the frame. Works with pointer, touch and keyboard, on desktop also by holding the picture itself. Without the sequence (for example opened as a file) it falls back to stills.
+- `js/site.js`: menu, headline test, stage beside the index of materials, Triads that close while scrolling, rail in the catalogue, replies to clicks on removed passages, contact form.
 - The contact form must never send or store what visitors type. `legal.html` promises this.
-- `downloads/Hale-Varrick-Materials-and-Limits.pdf` is exported from a separate document. When texts or values on the site change, point out that the PDF is now out of date.
+- `downloads/Hale-Varrick-Materials-and-Limits.pdf` is exported from a separate document (Claude Doc "Hale & Varrick: Materials and limits"). When texts or values on the site change, change them there too and export it again (PDF, A4).
+
+## Renders
+
+- `render/` holds the Blender scenes as Python (module `bpy`, Cycles). It is not loaded by the site.
+- One scene per material: `s_hv_101.py` and so on, plus `s_hero.py` (landscape and `--portrait`) and `triads.py`. `hvlib.py` has the two rooms (`lab()` light, `chamber()` dark), materials and helpers. Each scene has `load` frames up to the limit and `fail` frames after it (30 per second).
+- Look at single frames first: `python render.py hv-204 --frames 0,60,103 --res 640 --samples 40`. Then all: `python render.py hv-204 --skip --samples 40`. 40 samples are enough, the denoiser does the rest.
+- Pack for the site: `python pack.py ../assets/renders hv-204`. This writes per scene `.hvp` (960 px), `-s.hvp` (720 px, phones), a first, a last (`-end`) and a key (`-key`) still.
+- Orange in a render follows the same rule as on the page: it marks the limit. Heat may glow as heat does.
