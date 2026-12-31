@@ -74,7 +74,7 @@ Rules for materials:
 - `js/bench.js`: hold, release, recover, fail. The load picks the frame. Works with pointer, touch and keyboard, on desktop also by holding the picture itself. Without the sequence (for example opened as a file) it falls back to stills.
 - `js/site.js`: menu, headline test, stage beside the index of materials, Triads that close while scrolling, rail in the catalogue, replies to clicks on removed passages, contact form.
 - The contact form must never send or store what visitors type. `legal.html` promises this.
-- `downloads/Hale-Varrick-Materials-and-Limits.pdf` is exported from a separate document (Claude Doc "Hale & Varrick: Materials and limits"). When texts or values on the site change, change them there too and export it again (PDF, A4).
+- `downloads/Hale-Varrick-Materials-and-Limits.pdf` is exported from a separate document (Claude Doc "Hale & Varrick: Materials and limits"). When texts or values on the site change, change them there too and export it again (PDF, A4). Then check the page count named beside the download links in `index.html` and `catalogue.html`.
 
 ## Renders
 
@@ -82,4 +82,5 @@ Rules for materials:
 - One scene per material: `s_hv_101.py` and so on, plus `s_hero.py` (landscape and `--portrait`) and `triads.py`. `hvlib.py` has the two rooms (`lab()` light, `chamber()` dark), materials and helpers. Each scene has `load` frames up to the limit and `fail` frames after it (30 per second).
 - Look at single frames first: `python render.py hv-204 --frames 0,60,103 --res 640 --samples 40`. Then all: `python render.py hv-204 --skip --samples 40`. 40 samples are enough, the denoiser does the rest.
 - Pack for the site: `python pack.py ../assets/renders hv-204`. This writes per scene `.hvp` (960 px), `-s.hvp` (720 px, phones), a first, a last (`-end`) and a key (`-key`) still.
+- Pictures for the document: `python doc.py <folder>`. Each material twice, in use and at its limit. In the document a picture stands directly under the heading, so that both stay on one page, and every material keeps its own page.
 - Orange in a render follows the same rule as on the page: it marks the limit. Heat may glow as heat does.
