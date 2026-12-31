@@ -37,7 +37,7 @@ async def main():
         def log_message(self,*a): pass
     global B
     if not os.environ.get('BASE'):
-        sv=Sv(('127.0.0.1',0),functools.partial(Hd,directory=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','hale-varrick'))); B=f'http://127.0.0.1:{sv.server_address[1]}/'; threading.Thread(target=sv.serve_forever,daemon=True).start()
+        sv=Sv(('127.0.0.1',0),functools.partial(Hd,directory=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))); B=f'http://127.0.0.1:{sv.server_address[1]}/'; threading.Thread(target=sv.serve_forever,daemon=True).start()
     async with async_playwright() as p:
         br=await p.chromium.launch(channel='msedge',headless=True); s=asyncio.Semaphore(3)
         async def g(w):
