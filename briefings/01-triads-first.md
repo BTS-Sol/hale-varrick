@@ -140,7 +140,7 @@ Einleitung:
 
 **The Prosperity**
 
-> In the entrance hall lies the Prosperity, the first complete ship we were asked to examine. She did not pass. Visitors are welcome to look closely, and are asked not to lean on her.
+> In the entrance hall lies the Prosperity, the first complete ship we were asked to examine. She did not pass. Her owner later made us a present of her, having seen what we replaced her with. Visitors are welcome to look closely, and are asked not to lean on her.
 
 ### Lieferanten (auf `company.html`)
 
