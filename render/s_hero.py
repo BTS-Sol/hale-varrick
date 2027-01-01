@@ -12,7 +12,7 @@ def build():
     nx,nf=260,46; u=np.linspace(0,1,nx)**1.6; a=np.linspace(0,TAU,na,endpoint=False); q=np.linspace(0,1,nf)[:-1]
     def r_of(x):
         ax=np.abs(x); f=np.clip((ax-G*.80)/(G*.32),0,1); return R0+(R1-R0)*(f*f*(3-2*f))
-    HALF=[]
+    HALF=[]; intact=mesh('intact',np.zeros((na*(2*nx-1),3)),[t[::-1] for t in gridF(na,2*nx-1,True)],sp); intact.parent=root      # one piece until it breaks, so that no seam gives the place away
     for sd in (-1,1):
         n=na*(nf-1+nx); o=mesh('half',np.zeros((n,3)),[(t if sd>0 else t[::-1]) for t in gridF(na,nf-1+nx,True)],sp); o.parent=root; sharp(o,46); e=link(bpy.data.objects.new('e',None)); e.parent=root; HALF.append((o,e,sd))
         f=lambda ob:(setattr(ob,'parent',e),ob)[1]; r_=(0,sd*PI/2,0)
@@ -35,8 +35,9 @@ def build():
     def up(p,o,t):
         late=max(o,0); ext=.20*p**1.6; neck=.66*step(.42,1.,p)**1.5; rec=(.46*(1-math.exp(-late*9))+.05*math.sin(late*38)*math.exp(-late*7)) if late else 0; jit=.006*step(.55,1,p)*(1 if not late else 0)*math.sin(t*150)
         if P: root.location=(0,0,CZ+ext+rec)      # the lower grip stands still, only the upper one travels
+        intact.hide_render=late>0; side=[]
         for o_,e,sd in HALF:
-            sh=sd*(ext+rec); e.location=(sh,jit*sd,0); xo=sd*Lh; x=CUT+(xo-CUT)*u; r=r_of(x*(1-.0))*(1-.05*p); d=(x-CUT); w=.30-.10*p; r=r*(1-neck*np.exp(-(d/w)**2)); rn=r[0]
+            o_.hide_render=not late; sh=sd*(ext+rec); e.location=(sh,jit*sd,0); xo=sd*Lh; x=CUT+(xo-CUT)*u; r=r_of(x*(1-.0))*(1-.05*p); d=(x-CUT); w=.30-.10*p; r=r*(1-neck*np.exp(-(d/w)**2)); rn=r[0]
             xx=x+sd*ext*np.clip((np.abs(d))/1.6,0,1)+(sh if late else 0); 
             X=np.repeat(xx[None],na,0); R=np.repeat(r[None],na,0); X=X+(jag[:,None]*sd*0+jag[:,None])*np.exp(-(d/.10)**2)[None]*(1 if late else 0)
             # end face: cone on one side, matching cup on the other, fine dimples in the middle
@@ -44,7 +45,9 @@ def build():
             face=CUT+(sh if late else 0)-prof[None]+.13*1.0+dm if True else 0
             Xf=face-.13+jag[:,None]*q[None]**4 if late else np.full_like(Rq,CUT); XX=np.concatenate([Xf,X],1); RR=np.concatenate([Rq,R],1)
             if late: lead=np.exp(-(d/.10)**2)[None]*-.13; XX[:,len(q):]+=lead
-            AA=a[:,None]; setv(o_,np.stack([XX,RR*np.cos(AA),RR*np.sin(AA)],-1).reshape(-1,3)); s_=np.concatenate([np.full(len(q),1.),np.clip(p*.35+neck*1.6*np.exp(-(d/.42)**2),0,1)*np.clip((G-np.abs(x))/.3+.2,0,1)]); setA(o_,'strain',np.repeat(s_[None],na,0)); hh=(2.3*math.exp(-late*.55) if late else 0); h_=np.concatenate([np.full(len(q),1.)*hh,hh*.55*np.exp(-np.abs(d)/.075)+(0 if late else .30*step(.90,1,p)*np.exp(-(d/.09)**2))]); setA(o_,'hot',np.repeat(h_[None],na,0))
+            AA=a[:,None]; side.append([XX[:,len(q):],RR[:,len(q):]]); setv(o_,np.stack([XX,RR*np.cos(AA),RR*np.sin(AA)],-1).reshape(-1,3)); s_=np.concatenate([np.full(len(q),1.),np.clip(p*.35+neck*1.6*np.exp(-(d/.42)**2),0,1)*np.clip((G-np.abs(x))/.3+.2,0,1)]); setA(o_,'strain',np.repeat(s_[None],na,0)); hh=(2.3*math.exp(-late*.55) if late else 0); h_=np.concatenate([np.full(len(q),1.)*hh,hh*.55*np.exp(-np.abs(d)/.075)+(0 if late else .30*step(.90,1,p)*np.exp(-(d/.09)**2))]); setA(o_,'hot',np.repeat(h_[None],na,0)); side[-1]+=[s_[len(q):],h_[len(q):]]
+        if not late:
+            j=lambda k:np.concatenate([side[0][k][...,::-1],side[1][k][...,1:]],-1); X_,R_=j(0),j(1); setv(intact,np.stack([X_,R_*np.cos(a[:,None]),R_*np.sin(a[:,None])],-1).reshape(-1,3)); setA(intact,'strain',np.repeat(j(2)[None],na,0)); setA(intact,'hot',np.repeat(j(3)[None],na,0))
         for k,k2,sd in KN: x=sd*(1.08+.62*ext+rec); k.location=(x,-.02,.62); k2.location=(x,0,0)
         fl.data.energy=1500*math.exp(-late*9)+60*math.exp(-late*1.5) if late else 0
         if late:

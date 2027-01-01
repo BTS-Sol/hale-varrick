@@ -14,9 +14,11 @@ The website of Hale & Varrick, supplier of advanced materials. Static pages, no 
 | `js/reel.js` | Plays the rendered sequences |
 | `js/bench.js` | Hold, release, recover, fail |
 | `js/site.js` | Menu, headline test, index stage, Triads, removed passages, contact replies |
+| `js/film.js` | The film on the first page: opens on a click, captions, controls |
 | `css/site.css` | All styling. Orange marks a limit and is used for nothing else |
 | `assets/renders/` | Rendered sequences (`.hvp`) and stills |
 | `render/` | Blender scenes behind them, not loaded by the site |
+| `assets/film/` | The film in two sizes and its caption track |
 | `downloads/` | The catalogue as PDF |
 
 Typefaces: IBM Plex Sans and IBM Plex Sans Condensed, SIL Open Font License (`assets/fonts/OFL-IBM-Plex.txt`).

@@ -73,6 +73,7 @@ Rules for materials:
 - `js/reel.js`: plays a rendered sequence on a canvas. Streams the file, decodes a few frames ahead, keeps few in memory.
 - `js/bench.js`: hold, release, recover, fail. The load picks the frame. Works with pointer, touch and keyboard, on desktop also by holding the picture itself. Without the sequence (for example opened as a file) it falls back to stills.
 - `js/site.js`: menu, headline test, stage beside the index of materials, Triads that close while scrolling, rail in the catalogue, replies to clicks on removed passages, contact form.
+- `js/film.js`: the film in `index.html` (`<dialog id="film">`). Loads nothing before the click, plays with sound, closes onto the same picture the page begins with. The caption track has ids: `seen-` marks words that already stand in the picture. Test it with `render/check_film.py`, because `python -m http.server` cannot jump inside a video.
 - The contact form must never send or store what visitors type. `legal.html` promises this.
 - `downloads/Hale-Varrick-Materials-and-Limits.pdf` is exported from a separate document (Claude Doc "Hale & Varrick: Materials and limits"). When texts or values on the site change, change them there too and export it again (PDF, A4). Then check the page count named beside the download links in `index.html` and `catalogue.html`.
 
@@ -84,3 +85,11 @@ Rules for materials:
 - Pack for the site: `python pack.py ../assets/renders hv-204`. This writes per scene `.hvp` (960 px), `-s.hvp` (720 px, phones), a first, a last (`-end`) and a key (`-key`) still.
 - Pictures for the document: `python doc.py <folder>`. Each material twice, in use and at its limit. In the document a picture stands directly under the heading, so that both stay on one page, and every material keeps its own page.
 - Orange in a render follows the same rule as on the page: it marks the limit. Heat may glow as heat does.
+
+## Film
+
+- `render/film/` cuts the film. Every time in it hangs on the spoken sentences: a new recording re-times picture, sound and captions. The eleven seconds between "eleven seconds" and the break are real.
+- The recording is not in the repository. It lies beside it in `film/audio/`, the sentences cut from it in `film/audio/cut/` (one file per key of `lines.json`).
+- Order: `split.py recording` (the times of the pauses in it belong to one recording), `shots.py`, then from `render/` `film.py <shots.json> <shot>` for each shot (cameras stand in `film.py`, 24 pictures per second, about 2 s each), `sound.py mix.wav`, `cut.py mix.wav master.mp4` with `FH=1080`, `captions.py ../../assets/film/film.vtt`.
+- The film names values: sixteen materials, one part in a million and 99.9999 % (Retort), the limits of Permafrost, Flinch and Retort. When these change, the film changes too.
+- If the length changes, correct `data-break`, the orange point and the seconds on the button in `index.html`.
