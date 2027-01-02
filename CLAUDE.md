@@ -77,7 +77,7 @@ Rules for materials:
 - Navigation and footer stand in every page and must be changed in all eight.
 - Addresses that have moved (`catalogue.html#triads`, `#triad-…`, `index.html#history`, `#divisions`, `#materials`) are passed on by one line of script in the head of `index.html` and `catalogue.html`. `#hv-101` to `#hv-403` stay where they are.
 - Letters: the client on the left, the answer further in. No speech bubbles, stars or photographs. The name of the client is always a removed passage.
-- Work orders from the owner lie in `briefings/`. Files in `briefings/for-tns/` are not for this site: never carry them out here. Hand them to the owner and tell him that they belong to the other Claude Code session, the one that works on the TNS site.
+- Work orders from the owner lie in `briefings/`. When he says that there are new orders ("neue Befehle", "neue Aufträge", "check Hale & Varrick"), pull, read `briefings/README.md` and start with the first open one. Keep the state in that list up to date. Files in `briefings/for-tns/` are not for this site: never carry them out here. Hand them to the owner and tell him that they belong to the other Claude Code session, the one that works on the TNS site.
 
 ## Design
 

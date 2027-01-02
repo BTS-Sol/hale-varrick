@@ -2,7 +2,7 @@
 
 Für Claude Code. Vorbereitet von Claude im Chat, zusammen mit dem Inhaber.
 
-`CLAUDE.md` gilt weiter. Englische Texte unten sind fertig, bitte wörtlich übernehmen. Arbeite in drei Schritten, zeige jeden Schritt lokal und pushe erst nach dem Ja des Inhabers. Frag ihn **vor Schritt 1**, ob Ganymed fest entschieden ist. Wenn nicht, lass Abschnitt 1.1 aus.
+`CLAUDE.md` gilt weiter. Englische Texte unten sind fertig, bitte wörtlich übernehmen. Arbeite in drei Schritten, zeige jeden Schritt lokal und pushe erst nach dem Ja des Inhabers.
 
 Die Seite gefällt ihm schon sehr gut. Nichts umbauen, nur ergänzen.
 
@@ -10,7 +10,7 @@ Die Seite gefällt ihm schon sehr gut. Nichts umbauen, nur ergänzen.
 
 ### 1.1 Ganymed statt Ceres
 
-Der Hauptsitz liegt jetzt auf Ganymed, dem größten Mond des Jupiter. Ceres kommt überall weg: `company.html` (auch in `description` und `og:description`), „At a glance“, `CLAUDE.md`, Kommentare in `render/`. Alte Aufträge in `briefings/` bleiben, wie sie sind.
+Fest entschieden: Der Hauptsitz liegt jetzt auf Ganymed, dem größten Mond des Jupiter. Ceres kommt überall weg: `company.html` (auch in `description` und `og:description`), „At a glance“, `CLAUDE.md`, Kommentare in `render/`. Alte Aufträge in `briefings/` bleiben, wie sie sind.
 
 > Our headquarters are on Ganymede, the largest moon in the solar system. Smaller ones were considered. Jupiter stands in the window, and its radiation saves us a good deal of testing equipment. Gravity is low. Things fall slowly here, which leaves time to take notes.
 
@@ -76,7 +76,7 @@ Auf `index.html` nach „From enquiry to delivery“, als ruhige Tabelle. Am Han
 | --- | --- | --- |
 | Patience | 140 years | Still on its way |
 | Reasonable Hope | 212 years | Still on its way |
-| Second Opinion | 305 years | Still on its way, in the other direction |
+| Second Opinion | 305 years | Still on its way. The destination has since closed |
 | Prior Arrangement | 388 years | Still on its way. Has been overtaken |
 | (geschwärzt) | Not stated | Still on its way |
 
