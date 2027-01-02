@@ -5,7 +5,7 @@ Hier legt Claude aus dem Chat neue Aufträge ab. Wenn der Inhaber sagt, dass es 
 | Auftrag | Stand |
 | --- | --- |
 | `01-triads-first.md` | erledigt |
-| `02-partners-and-depth.md` | **offen**, Schritt 1 erledigt, Schritt 2 ist als Nächstes dran |
+| `02-partners-and-depth.md` | **offen**. Erledigt: Schritt 1, aus Schritt 3 die Halle. In Arbeit: Bulwark im Einsatz, zuerst vier Einzelbilder zur Ansicht. Danach Schritt 2 (Karten) |
 
 So geht es:
 

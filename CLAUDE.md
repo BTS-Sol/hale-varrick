@@ -107,10 +107,11 @@ Rules for materials:
 ## Renders
 
 - `render/` holds the Blender scenes as Python (module `bpy`, Cycles). It is not loaded by the site.
-- One scene per material: `s_hv_101.py` and so on, plus `s_hero.py` and `s_front.py` (both landscape and `--portrait`), `triads.py` and `s_hall.py` (the entrance hall on Ganymede with the Prosperity, one still, both formats). `hvlib.py` has the two rooms (`lab()` light, `chamber()` dark), materials and helpers. Each scene has `load` frames up to the limit and `fail` frames after it (30 per second).
+- One scene per material: `s_hv_101.py` and so on, plus `s_hero.py` and `s_front.py` (both landscape and `--portrait`), `triads.py` and `s_hall.py` (the entrance hall on Ganymede with the Prosperity, in its window Jupiter over a plain of ice and dark rock, one still, both formats). `hvlib.py` has the two rooms (`lab()` light, `chamber()` dark), materials and helpers. Each scene has `load` frames up to the limit and `fail` frames after it (30 per second).
 - Look at single frames first: `python render.py hv-204 --frames 0,60,103 --res 640 --samples 40`. Then all: `python render.py hv-204 --skip --samples 40`. 40 samples are enough, the denoiser does the rest.
 - Pack for the site: `python pack.py ../assets/renders hv-204`. This writes per scene `.hvp` (960 px), `-s.hvp` (720 px, phones), a first, a last (`-end`) and a key (`-key`) still, for a Triad the closed block (`-closed`).
 - The first picture of the home page: `python render.py front --res 2160 --samples 48`, `python render.py front --portrait --res 1200 --samples 48`, then `python pack.py ../assets/renders front front-p`. The entrance hall: `python render.py hall --frames 0 --res 2400 --samples 320`, the same with `--portrait --res 1440`, then `python stills.py ../assets/renders hall`.
+- Jupiter is about fifteen times as wide as the Moon seen from Earth (`outside()` in `s_hall.py`): large, but never filling the window. The ship stays the main thing.
 - On the Prosperity stands her name and nothing else. Around her nothing is ever out of place.
 - Pictures for the document: `python doc.py <folder>`. Each material twice, in use and at its limit. In the document a picture stands directly under the heading, so that both stay on one page, and every material keeps its own page.
 - Orange in a render follows the same rule as on the page: it marks the limit. Heat may glow as heat does.

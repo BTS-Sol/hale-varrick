@@ -173,14 +173,14 @@ def ship():
     S.rotation_mode='XYZ'; S.location=(.3,0,CZ); S.rotation_euler=(math.radians(-5),0,YAW); return S
 
 def hall():
-    wall=mat('wall',lin('#e9edef'),.55); fl=mat('floor',lin('#dde3e6'),.07,0,Coat_Weight=.6,Coat_Roughness=.03); rough_noise(fl,.5,.05,.13); joint=mat('joint',(.20,.22,.24),.6); ink=mat('ink',lin('#1a2127'),.35,0,Coat_Weight=.4); ch=chrome(.07); rub=mat('rub',(.03,.032,.035),.7); X0,X1,Y0,Y1,HZ=-25,25,-27,15,10.6
+    wall=mat('wall',lin('#e9edef'),.55); fl=mat('floor',lin('#dde3e6'),.07,0,Coat_Weight=.6,Coat_Roughness=.03); rough_noise(fl,.5,.05,.13); joint=mat('joint',(.20,.22,.24),.6); ink=mat('ink',lin('#1a2127'),.35,0,Coat_Weight=.4); ch=chrome(.07); rub=mat('rub',(.03,.032,.035),.7); X0,X1,Y0,Y1,HZ=-25,25,-27,15,13.8
     box('floor',(70,70,.2),(0,0,-.1),fl,0)
     for x in np.arange(X0,X1+.1,5): box('j',(.012,Y1-Y0,.002),(x,(Y0+Y1)/2,.0005),joint,0)
     for y in np.arange(Y0+2,Y1,5): box('j',(X1-X0,.012,.002),(0,y,.0005),joint,0)
-    # back wall with one long window; what is outside is dark and has been for some time
-    WX0,WX1,WZ0,WZ1=7.6,24.,.55,8.9
+    # back wall with one long, high window
+    WX0,WX1,WZ0,WZ1=6.4,24.,.55,12.3
     box('w',(WX0-X0,.5,HZ),((X0+WX0)/2,Y1+.25,HZ/2),wall,.02); box('w',(X1-WX1,.5,HZ),((X1+WX1)/2,Y1+.25,HZ/2),wall,.02); box('w',(WX1-WX0,.5,WZ0),((WX0+WX1)/2,Y1+.25,WZ0/2),wall,.02); box('w',(WX1-WX0,.5,HZ-WZ1),((WX0+WX1)/2,Y1+.25,(HZ+WZ1)/2),wall,.02)
-    for x in np.linspace(WX0,WX1,5)[1:-1]: box('m',(.07,.30,WZ1-WZ0),(x,Y1+.22,(WZ0+WZ1)/2),ink,.005)
+    for x in np.linspace(WX0,WX1,4)[1:-1]: box('m',(.07,.30,WZ1-WZ0),(x,Y1+.22,(WZ0+WZ1)/2),ink,.005)
     box('w',(X1-X0,.5,.9),(0,Y1+.25,HZ+.45),wall,0)
     for x,s in ((X0,-1),(X1,1)): box('w',(.5,Y1-Y0+1,HZ),(x+s*.25,(Y0+Y1)/2,HZ/2),wall,0)
     box('w',(X1-X0,.5,HZ),(0,Y0-.25,HZ/2),wall,0)
@@ -191,16 +191,7 @@ def hall():
     # ceiling: flat, with bands of light that run into the depth of the hall
     xs=np.arange(X0+3.5,X1,6.); ed=np.concatenate([[X0],np.stack([xs-.45,xs+.45],-1).ravel(),[X1]])
     for a,b in zip(ed[::2],ed[1::2]): box('ceil',(b-a,Y1-Y0,.5),((a+b)/2,(Y0+Y1)/2,HZ+.25),wall,0)
-    for x in xs: area((x,(Y0+Y1)/2,HZ+.34),(x,(Y0+Y1)/2,0),.9,1500,(1,.99,.975),sy=Y1-Y0-.2,vis=True); box('lid',(1.3,Y1-Y0,.1),(x,(Y0+Y1)/2,HZ+.56),wall,0)
-    # the plain outside
-    n=520; gx=np.linspace(-60,270,n); gy=Y1+4+np.linspace(0,1,n)**2.2*420; GX,GY=np.meshgrid(gx,gy,indexing='ij'); Z=-5.5+2.6*fbm(np.stack([GX*.021,GY*.021,0*GX],-1),5); q=np.random.RandomState(5)
-    for _ in range(170):
-        cx,cy,r=q.uniform(-50,260),Y1+6+q.uniform(0,1)**1.6*260,q.uniform(1.5,15)*(.5+q.uniform()); d=np.hypot(GX-cx,GY-cy)/r; Z+=r*.16*(np.where(d<1,d*d-1,0)+.42*np.exp(-((d-1)/.22)**2))
-    Z+=46*np.exp(-(((GX-112)/40)**2+((GY-290)/46)**2)**1.6)*(1+.10*fbm(np.stack([GX*.10,GY*.05,0*GX],-1),4))+12*np.exp(-((GX-20)/50)**2-((GY-330)/60)**2)      # Ahuna Mons, or something that will do
-    gyx=np.gradient(Z,gx,axis=0); gyy=np.gradient(Z,gy,axis=1); L=Vector((-.80,-.25,.34)).normalized(); sh=np.clip((-gyx*L[0]-gyy*L[1]+L[2])/np.sqrt(1+gyx**2+gyy**2),0,1); g=emis('plain',(.60,.625,.66),1.); nt=g.node_tree; at=nt.nodes.new('ShaderNodeAttribute'); at.attribute_name='T'; nt.links.new(at.outputs['Fac'],nt.nodes[g['e']].inputs[1]); o=mesh('plain',np.stack([GX,GY,Z],-1).reshape(-1,3),gridF(n,n),g); setA(o,'T',.02+1.25*sh**1.25*np.clip(.72+.45*fbm(np.stack([GX*.15,GY*.15,0*GX],-1),3)+.55*fbm(np.stack([GX*.9,GY*.35,0*GX+4],-1),3),.12,1.6)); o.visible_diffuse=False
-    sky=box('sky',(900,1,500),(0,Y1+520,100),emis('sky',(0,0,0),0),0); st=emis('star',(.9,.95,1.),14.); me=ico('star',st,1)
-    for _ in range(1100): o=link(bpy.data.objects.new('star',me)); o.location=(q.uniform(-60,620),Y1+480,q.uniform(-20,200)); s=q.uniform(.07,.24)*(1 if q.uniform()<.93 else 1.7); o.scale=(s,s,s); o.visible_diffuse=False
-    pane=mat('pane2',(1,1,1),.0); nt=pane.node_tree; out=next(k for k in nt.nodes if k.type=='OUTPUT_MATERIAL'); tr=node(pane,'ShaderNodeBsdfTransparent'); gs=node(pane,'ShaderNodeBsdfGlossy'); gs.inputs['Roughness'].default_value=.0; mx=node(pane,'ShaderNodeMixShader'); mx.inputs[0].default_value=.0012; wire(pane,tr.outputs[0],mx.inputs[1]); wire(pane,gs.outputs[0],mx.inputs[2]); wire(pane,mx.outputs[0],out.inputs[0]); mesh('pane',[(WX0,Y1+.3,WZ0),(WX1,Y1+.3,WZ0),(WX1,Y1+.3,WZ1),(WX0,Y1+.3,WZ1)],[(0,1,2,3)],pane,False)
+    for x in xs: area((x,(Y0+Y1)/2,HZ+.34),(x,(Y0+Y1)/2,0),.9,1900,(1,.99,.975),sy=Y1-Y0-.2,vis=True); box('lid',(1.3,Y1-Y0,.1),(x,(Y0+Y1)/2,HZ+.56),wall,0)
     # reception
     box('desk',(5.6,1.0,1.02),(14.9,8.2,.60),wall,.03); box('top',(5.8,1.15,.05),(14.9,8.2,1.135),ink,.01); box('foot',(5.3,.8,.09),(14.9,8.2,.045),ink,0)
     # what she lies on, and what keeps visitors from leaning on her
@@ -215,11 +206,52 @@ def hall():
     for i in range(ny): post.append((-bx,by-2*by*i/ny))
     for i,(x,y) in enumerate(post):
         o=lathe('post',[(1e-4,0),(.165,0),(.17,.006),(.165,.018),(.03,.030),(.022,.04),(.022,.90),(.034,.905),(.034,.975),(.028,.985),(1e-4,.985)],ch,48,(x,y,0)); o.parent=R_; x2,y2=post[(i+1)%len(post)]; o=box('belt',(math.hypot(x2-x,y2-y)-.06,.004,.05),((x+x2)/2,(y+y2)/2,.94),ink,0,1,(0,0,math.atan2(y2-y,x2-x))); o.parent=R_
+def jupiter_image(n=760):
+    """The planet as it stands over Ganymede: pale bands, lit from the left like everything out there."""
+    u=np.linspace(-1,1,n); X,Y=np.meshgrid(u,-u); Yo=Y/.935; r=np.hypot(X,Yo); Z=np.sqrt(np.clip(1-r*r,0,1)); t=math.radians(-21); A=X*math.cos(t)-Yo*math.sin(t); B=X*math.sin(t)+Yo*math.cos(t)          # the equator lies along the light
+    la=np.degrees(np.arcsin(np.clip(B,-1,1))); lo=np.arctan2(A,np.maximum(Z,1e-4)); c=np.cos(np.radians(la)); q=lambda a,b,o:fbm(np.stack([lo*c*a,la*b,0*la+o],-1),5)
+    w=la+1.5*q(3.2,.16,1)*np.exp(-(la/42)**2)+.8*q(9.,.34,4)*np.exp(-(la/38)**2); k=np.exp(-(((lo+.50)/.235)**2+((la+22.5)/6.2)**2)); w=w-5.5*np.exp(-(((lo+.50)/.36)**2+((la+17)/6.)**2))
+    T=[(-90,'#868e97'),(-66,'#a3a3a1'),(-58,'#bdb7ad'),(-52,'#cfc8bb'),(-46,'#b9aa98'),(-41,'#d6cec1'),(-37,'#c4b4a1'),(-33,'#e0d8cb'),(-30,'#bfaa95'),(-27,'#e9e2d6'),(-22,'#e4dbcd'),(-20,'#b38f78'),(-16,'#bb9a83'),(-14.5,'#d9c8b4'),(-12.5,'#cdb7a1'),(-9,'#b39079'),(-6.5,'#ebe3d5'),(-2,'#e2d8c7'),(0,'#d3c5b1'),(2,'#e5dbcb'),(6,'#ebe3d5'),(8,'#a98670'),(12,'#a47f69'),(15,'#c0a28c'),(17,'#ad8b75'),(19.5,'#e6ddcf'),(23,'#dfd5c5'),(25,'#c8b6a2'),(27,'#e0d6c7'),(30,'#bba792'),(33,'#ddd4c6'),(38,'#c6b6a2'),(42,'#d8cfc1'),(47,'#bdae9b'),(54,'#cbc3b6'),(67,'#a7a6a3'),(90,'#8d959e')]
+    C=np.stack([np.interp(w,[a for a,_ in T],[lin(h)[i] for _,h in T]) for i in range(3)],-1); C=C*(1+.16*q(2.4,1.5,9)+.10*q(12.,.9,14))[...,None]; g=k[...,None]**.7; C=C*(1-g)+np.array(lin('#c49b82'))*g; C=C*.70+.30*np.array(lin('#d6cfc4'))
+    L=np.array([-.66,.27,.70]); L/=np.linalg.norm(L); m0=X*L[0]+Yo*L[1]+Z*L[2]; m0=np.where(m0>.08,m0,.08*np.exp(np.minimum(m0-.08,0)/.08)); C=C*(m0**.90*np.clip(Z,.02,1)**.14)[...,None]; al=np.clip((1-r)*n/2/1.5,0,1)
+    o=np.concatenate([np.where(C<.0031308,C*12.92,1.055*np.clip(C,1e-6,1)**(1/2.4)-.055),al[...,None]],-1); p=os.path.join(tempfile.gettempdir(),f'hv-jupiter-{os.getpid()}.png'); Image.fromarray((np.clip(o,0,1)*255+.5).astype(np.uint8)).save(p); i=bpy.data.images.load(p); i.pack(); os.remove(p); return i
+def outside(cam,at,Y1=15):
+    """What stands in the window: a plain of ice and dark rock, stars, and Jupiter, 7.6 degrees wide as seen from Ganymede. at = its place in the picture, from left and top, 0..1."""
+    q=np.random.RandomState(5); O=np.array([0.,Y1+4]); h=.62; gx=np.arange(-30,660,h); gy=np.arange(0,640,h); X,Y=np.meshgrid(gx,gy,indexing='ij'); P=lambda a,b=None,o=0.:np.stack([X*a,Y*(b or a),0*X+o],-1)
+    def wide(a,b=None,o=0.,oc=4,c=7):          # broad forms are worked out on every seventh point and drawn smooth in between
+        x,y=gx[::c],gy[::c]; x,y=np.append(x,gx[-1]),np.append(y,gy[-1]); A_,B_=np.meshgrid(x,y,indexing='ij'); M=fbm(np.stack([A_*a,B_*(b or a),0*A_+o],-1),oc)
+        i=np.clip(np.searchsorted(x,gx)-1,0,len(x)-2); t=((gx-x[i])/(x[i+1]-x[i]))[:,None]; M=M[i]*(1-t)+M[i+1]*t; j=np.clip(np.searchsorted(y,gy)-1,0,len(y)-2); t=((gy-y[j])/(y[j+1]-y[j]))[None]; return M[:,j]*(1-t)+M[:,j+1]*t
+    Z=-6+4.2*wide(.0075)+.9*wide(.045,o=3,oc=3,c=4); old=wide(.011,o=8)          # old: where the dark ground still lies
+    for a,wl,am,o in ((.35,11,.95,1),(1.15,8,.70,2),(-.5,14,1.25,5)):          # grooves: bundles of parallel ridges, each bundle with its own direction
+        m=nstep(.10,.34,wide(.0085,o=20+o,oc=3)); f=(X*math.cos(a)+Y*math.sin(a))/wl+.35*wide(.03,o=o,oc=3,c=4); Z+=m*am*(1-2*np.abs(np.sin(PI*f))**.8)*(1-.85*nstep(150,290,Y))*np.clip(.6+1.5*wide(.02,o=70+o,oc=2),.1,1.4)
+    Z+=nstep(200,330,Y)*24*np.clip(1-np.abs(wide(.0062,.0075,31))*2.6,0,1)**2.2*(.55+.9*np.clip(.5+wide(.004,o=40,oc=2),0,1))          # the far ridges
+    rimm=np.zeros_like(Z)
+    for _ in range(230):
+        cx,cy,r=q.uniform(-10,620),q.uniform(0,1)**1.3*600,q.uniform(1.8,13)*(.5+q.uniform()**2*1.5); i0,i1=np.searchsorted(gx,(cx-2.4*r,cx+2.4*r)); j0,j1=np.searchsorted(gy,(cy-2.4*r,cy+2.4*r)); g=np.s_[i0:i1,j0:j1]
+        if i1-i0<2 or j1-j0<2: continue
+        d=np.hypot(X[g]-cx,Y[g]-cy)/r; Z[g]+=r*.17*(np.where(d<1,d*d-1,0)+.45*np.exp(-((d-1)/.22)**2)); rimm[g]=np.maximum(rimm[g],np.exp(-((d-1)/.25)**2)*q.uniform(.2,1)*min(1,r/8))
+    S=np.array([-.80,-.46,.34]); S/=np.linalg.norm(S); zx,zy=np.gradient(Z,h); lit=np.ones_like(Z); H=math.hypot(S[0],S[1])
+    for t in np.geomspace(1.2,70,26):          # long shadows, no air to soften them
+        a=np.clip((np.arange(len(gx))+t*S[0]/H/h).round().astype(int),0,len(gx)-1); b=np.clip((np.arange(len(gy))+t*S[1]/H/h).round().astype(int),0,len(gy)-1); lit=np.minimum(lit,np.clip(1-(Z[a][:,b]-Z-t*S[2]/H)/(.10+.02*t),0,1))
+    # seen through a fan of rays, so that near and far have the same detail
+    n,k=780,1400; s=np.linspace(*((.34,1.02) if PORTRAIT else (.05,.70)),n); d=60+np.linspace(0,1,k)**1.35*566; FS,FD=np.meshgrid(s,d,indexing='ij'); VX=np.clip(FS*(FD+41),gx[0],gx[-2]); I=(VX-gx[0])/h; J=np.clip(FD/h,0,len(gy)-2); i=np.minimum(I.astype(int),len(gx)-2); j=J.astype(int); a=I-i; b=J-j
+    def smp(M):
+        A_,B_=(a,b) if M.ndim==2 else (a[...,None],b[...,None]); return (M[i,j]*(1-A_)+M[i+1,j]*A_)*(1-B_)+(M[i,j+1]*(1-A_)+M[i+1,j+1]*A_)*B_
+    # boulders, cracks and dust: worked out where they are seen, sharp up to the horizon
+    px,py=VX,FD; gxs,gys,e=smp(zx),smp(zy),.05; old=smp(old); rimm=smp(rimm)
+    for f,am in ((.22,.55),(.55,.26),(1.35,.12),(3.2,.05)): w=np.clip(1.6-FD*f/420,0,1); q0=[noise(np.stack([(px+dx)*f,(py+dy)*f,0*px+f*31],-1)) for dx,dy in ((0,0),(e,0),(0,e))]; q0=[np.sign(z)*np.abs(z)**.8 for z in q0]; gxs=gxs+w*am*(q0[1]-q0[0])/e; gys=gys+w*am*(q0[2]-q0[0])/e
+    nz=1/np.sqrt(1+gxs**2+gys**2); sh=np.clip((-gxs*S[0]-gys*S[1]+S[2])*nz,0,1); ice=np.clip(nstep(-.07,.10,old+.16*fbm(np.stack([px*.10,py*.10,0*px+50],-1),4)+.35*(1-nz)-.03)+.7*rimm,0,1)[...,None]; C=np.array([.105,.101,.098])*(1-ice)+np.array([.62,.69,.76])*ice; C=C*np.clip(1+.55*fbm(np.stack([px*.5,py*.3,0*px+60],-1),3),.3,2)[...,None]*(.010+1.55*sh*smp(lit))[...,None]
+    m=emis('plain',(1,1,1),1.); nt=m.node_tree; t=nt.nodes.new('ShaderNodeAttribute'); t.attribute_name='C'; nt.links.new(t.outputs['Color'],nt.nodes[m['e']].inputs[0]); q_=(np.arange(n-1)[:,None]*k+np.arange(k-1)[None]).ravel(); me=bpy.data.meshes.new('plain'); me.vertices.add(n*k); me.vertices.foreach_set('co',np.stack([VX,FD+Y1+4,smp(Z)],-1).astype(np.float32).ravel()); me.loops.add(4*len(q_)); me.loops.foreach_set('vertex_index',np.stack([q_,q_+k,q_+k+1,q_+1],-1).astype(np.int32).ravel()); me.polygons.add(len(q_)); me.polygons.foreach_set('loop_start',(np.arange(len(q_))*4).astype(np.int32)); me.update(calc_edges=True); o=obj('plain',me,m); ca=o.data.attributes.new('C','FLOAT_VECTOR','POINT'); ca.data.foreach_set('vector',C.astype(np.float32).ravel()); o.visible_diffuse=False
+    box('sky',(4200,1,1800),(700,Y1+1700,300),emis('sky',(0,0,0),0),0); st=emis('star',(.9,.95,1.),20.); me=ico('star',st,1)
+    for _ in range(1500): o=link(bpy.data.objects.new('star',me)); o.location=(q.uniform(-200,1900),Y1+1600,q.uniform(-40,760)); z=q.uniform(.15,.44)*(1 if q.uniform()<.94 else 1.7); o.scale=(z,)*3; o.visible_diffuse=False
+    sc=bpy.context.scene.render; W_,H_=sc.resolution_x,sc.resolution_y; big=max(W_,H_); D=1500.; c=cam.data; u=((at[0]-.5)*W_/big+c.shift_x)*36/c.lens; v=((.5-at[1])*H_/big+c.shift_y)*36/c.lens; bpy.context.view_layer.update(); R=D*math.sqrt(1+u*u+v*v)*math.tan(math.radians(3.82))
+    im=jupiter_image(); m=emis('jupiter',(1,1,1),.95); nt=m.node_tree; e=nt.nodes[m['e']]; ti=nt.nodes.new('ShaderNodeTexImage'); ti.image=im; ti.interpolation='Cubic'; ti.extension='CLIP'; nt.links.new(ti.outputs[0],e.inputs[0]); tr=nt.nodes.new('ShaderNodeBsdfTransparent'); mx=nt.nodes.new('ShaderNodeMixShader'); out=next(x for x in nt.nodes if x.type=='OUTPUT_MATERIAL'); nt.links.new(ti.outputs[1],mx.inputs[0]); nt.links.new(tr.outputs[0],mx.inputs[1]); nt.links.new(e.outputs[0],mx.inputs[2]); nt.links.new(mx.outputs[0],out.inputs[0])
+    o=mesh('jupiter',[(-R,-R,0),(R,-R,0),(R,R,0),(-R,R,0)],[(0,1,2,3)],m,False); uv=o.data.uv_layers.new(name='UVMap'); uv.data.foreach_set('uv',[0,0,1,0,1,1,0,1]); o.matrix_world=cam.matrix_world@Matrix.Translation((u*D,v*D,-D)); o.visible_diffuse=False
 def build():
     c=bpy.context.scene.cycles; c.denoiser='OPENIMAGEDENOISE'; c.denoising_prefilter='ACCURATE'; c.adaptive_threshold=.008          # one still, so it may take its time
     world((.9,.95,1.),.10); hall(); ship(); area((-10,-20,8.5),(0,0,3.),5,900,(1,.985,.96)); inside=point((2.6,-.2,CZ+.9),150,(.88,.94,1.),.30)
     # the camera stays level, so that the hall stands upright; the picture is shifted instead
     if PORTRAIT: c=camera((-7.6,-20,1.9),(-1.45,0,1.9),35.2); c.data.shift_y=.075
     else: c=camera((2.4,-22.5,1.9),(.75,0,1.9),29.5); c.data.shift_y=.060
-    c.data.clip_end=3000          # the sky stands behind the plain
+    c.data.clip_end=5000; outside(c,(.922,.405) if PORTRAIT else (.848,.300))
     return lambda p,o,t:None
