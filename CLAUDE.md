@@ -23,6 +23,9 @@ The owner writes in German: answer in German. Everything on the site is in Engli
 
 ## Fixed facts
 
+- Today the company is above all a supplier. Its main product are the four Triads: finished systems, each with a limit. Research comes second, and the single materials with it.
+- Headquarters on Ceres, in the belt between Mars and Jupiter. In the entrance hall lies the Prosperity, the first complete ship the company examined. She did not pass, and her owner later made a present of her.
+- Contracts with extraction and prospecting companies, who find the raw material. Hale & Varrick tells them what it is worth.
 - Began as an independent assay office after failures in asteroid mining. A supplier lost its value through a Hale & Varrick report and was then acquired. Investment in exploration companies led to two materials, Halter and Relent, and those to the partnership with TNS.
 - Divisions: Assay, Threshold Laboratories (closed test site: Proving Ground North), Quality Assurance, Operations, Client Desk. There is no "Sales".
 - No armed forces. Supplies most sides of most questions.
@@ -58,6 +61,21 @@ Rules for materials:
 - Values may be removed (black bars). The limit itself is never removed, at any level.
 - Trade names are single English words that sound like a trait of character, not like technology.
 
+## Pages
+
+| Page | Content |
+| --- | --- |
+| `index.html` | Sells. First picture, one sentence, the four Triads (a screen each), research in short, three letters, misconceptions, partnerships, supply, contact |
+| `bulwark.html`, `mirage.html`, `hearth.html`, `vigil.html` | One per Triad: picture, text, limit with three curves, its three materials, its letter, the next Triad. All four are built alike: change them together |
+| `catalogue.html` | Research: the test bar, the index of the sixteen materials, the test bench. The only page that lists the materials |
+| `company.html` | Company, history, divisions, headquarters, suppliers, all letters |
+
+- On the first page a Triad gets its name, one line, its limit and a link. Every further word belongs on its own page.
+- Navigation and footer stand in every page and must be changed in all eight.
+- Addresses that have moved (`catalogue.html#triads`, `#triad-…`, `index.html#history`, `#divisions`, `#materials`) are passed on by one line of script in the head of `index.html` and `catalogue.html`. `#hv-101` to `#hv-403` stay where they are.
+- Letters: the client on the left, the answer further in. No speech bubbles, stars or photographs. The name of the client is always a removed passage.
+- Work orders from the owner lie in `briefings/`.
+
 ## Design
 
 - Light, cool and tidy, like a test laboratory. The counterpart to the near-black TNS site. Dark rooms are the exception: only where a material works with light, heat or radiation (`.dim`).
@@ -68,21 +86,24 @@ Rules for materials:
 
 ## Code
 
-- `js/curves.js`: limit curve per material. The small curves in `index.html` and the Triad curves in `catalogue.html` are written into the HTML and must be changed there too.
+- `js/curves.js`: limit curve per material. The small curves in the index of `catalogue.html` and the three curves on each Triad page are written into the HTML and must be changed there too.
 - `js/specimens.js`: one entry per material with button text, duration, `elastic` (load up to which it recovers), reading and replies.
 - `js/reel.js`: plays a rendered sequence on a canvas. Streams the file, decodes a few frames ahead, keeps few in memory.
 - `js/bench.js`: hold, release, recover, fail. The load picks the frame. Works with pointer, touch and keyboard, on desktop also by holding the picture itself. Without the sequence (for example opened as a file) it falls back to stills.
-- `js/site.js`: menu, headline test, stage beside the index of materials, Triads that close while scrolling, rail in the catalogue, replies to clicks on removed passages, contact form.
-- `js/film.js`: the film in `index.html` (`<dialog id="film">`). Loads nothing before the click, plays with sound, closes onto the same picture the page begins with. The caption track has ids: `seen-` marks words that already stand in the picture. Test it with `render/check_film.py`, because `python -m http.server` cannot jump inside a video.
+- `js/site.js`: menu, the first picture of the home page (a Triad that closes by itself), the bar and headline that fail together at the top of the catalogue, stage beside the index of materials, Triads, rail in the catalogue, replies to clicks on removed passages, contact form.
+- Triads: `.triad` is higher than the window, its `.pin` stays and the scroll position picks the frame, on phones as well. On the first page the layers close. On its own page (`.lone`) the closed block opens and names its layers. A sequence loads when its Triad is almost in the window. With `prefers-reduced-motion` the closed still (`-closed.webp`) stands there.
+- The room beside a Triad takes its colours from the edge of the picture (`--air` in `css/site.css`, on upright screens the gradient behind `.stack`). New renders need new colours. On upright screens the size of the picture (`--s`) follows from the room left above the words, so that the whole Triad is always visible.
+- `js/film.js`: the film in `index.html` (`<dialog id="film">`). Loads nothing before the click and plays with sound. It ends on the whole test bar, which dissolves slowly into the first picture of the page. The Triad there waits open under the film and closes afterwards (event `hv-film`). The caption track has ids: `seen-` marks words that already stand in the picture. Test it with `render/check_film.py`, because `python -m http.server` cannot jump inside a video.
 - The contact form must never send or store what visitors type. `legal.html` promises this.
-- `downloads/Hale-Varrick-Materials-and-Limits.pdf` is exported from a separate document (Claude Doc "Hale & Varrick: Materials and limits"). When texts or values on the site change, change them there too and export it again (PDF, A4). Then check the page count named beside the download links in `index.html` and `catalogue.html`.
+- `downloads/Hale-Varrick-Materials-and-Limits.pdf` is exported from a separate document (Claude Doc "Hale & Varrick: Materials and limits"). When texts or values on the site change, change them there too and export it again (PDF, A4). Then check the page count named beside the download links in `catalogue.html`.
+- `render/check_site.py` checks links, moved addresses, the way to every material and what loads at first. `render/check.py` checks the test bench, `render/check_film.py` the film.
 
 ## Renders
 
 - `render/` holds the Blender scenes as Python (module `bpy`, Cycles). It is not loaded by the site.
 - One scene per material: `s_hv_101.py` and so on, plus `s_hero.py` (landscape and `--portrait`) and `triads.py`. `hvlib.py` has the two rooms (`lab()` light, `chamber()` dark), materials and helpers. Each scene has `load` frames up to the limit and `fail` frames after it (30 per second).
 - Look at single frames first: `python render.py hv-204 --frames 0,60,103 --res 640 --samples 40`. Then all: `python render.py hv-204 --skip --samples 40`. 40 samples are enough, the denoiser does the rest.
-- Pack for the site: `python pack.py ../assets/renders hv-204`. This writes per scene `.hvp` (960 px), `-s.hvp` (720 px, phones), a first, a last (`-end`) and a key (`-key`) still.
+- Pack for the site: `python pack.py ../assets/renders hv-204`. This writes per scene `.hvp` (960 px), `-s.hvp` (720 px, phones), a first, a last (`-end`) and a key (`-key`) still, for a Triad the closed block (`-closed`).
 - Pictures for the document: `python doc.py <folder>`. Each material twice, in use and at its limit. In the document a picture stands directly under the heading, so that both stay on one page, and every material keeps its own page.
 - Orange in a render follows the same rule as on the page: it marks the limit. Heat may glow as heat does.
 

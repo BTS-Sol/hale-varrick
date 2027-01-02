@@ -1,9 +1,10 @@
-/* The film: opens over the page, plays with sound after a click, and ends on the picture the page begins with.
+/* The film: opens over the page and plays with sound after a click. At its end the last picture, the whole bar, dissolves slowly
+   into the first picture of the page, whose Triad has waited open underneath and closes now ('hv-film' tells it when).
    Nothing is loaded before the click and nothing is remembered afterwards. */
 (() => {
 const $=q=>document.querySelector(q),box=$('#film'),open=$('#film-open');
 if(!box||!open||!box.showModal)return;
-const v=$('#film video'),cap=$('#film .cap'),bar=$('#film .bar'),play=$('#film-play'),seek=$('#film-seek'),time=$('#film time'),sub=$('#film-sub'),mute=$('#film-mute'),skip=$('#film-skip'),say=$('#hero-say'),
+const v=$('#film video'),cap=$('#film .cap'),bar=$('#film .bar'),play=$('#film-play'),seek=$('#film-seek'),time=$('#film time'),sub=$('#film-sub'),mute=$('#film-mute'),skip=$('#film-skip'),say=$('#front-say'),under=on=>document.dispatchEvent(new CustomEvent('hv-film',{detail:on})),
   small=Math.min(innerWidth,innerHeight)<=600||(navigator.connection||{}).saveData,BREAK=+box.dataset.break;
 let words=true,line=null,idle=0,far=0,closing=false,drag=false;
 const clock=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
@@ -14,13 +15,13 @@ const start=()=>v.play().catch(()=>{if(v.error)fail();else state()});
 const fail=()=>{cap.textContent='The film has failed. We did say.';cap.classList.add('on');box.classList.add('awake')};
 const toggle=()=>{if(v.ended)v.currentTime=0;v.paused?start():v.pause()};
 const show=()=>{
-  if(box.open)return;closing=false;far=0;box.classList.remove('out');
+  if(box.open)return;closing=false;far=0;box.classList.remove('out','slow');setTimeout(()=>{if(box.open&&!closing)under(true)},500);
   if(!v.currentSrc&&!v.src){v.src=box.dataset.src.replace('.mp4',small?'-720.mp4':'.mp4');const t=document.createElement('track');t.kind='captions';t.srclang='en';t.label='English';t.src=box.dataset.captions;v.append(t);t.track.mode='hidden';
     t.track.addEventListener('cuechange',()=>{line=t.track.activeCues[0]||null;write()})}
   document.documentElement.classList.add('film-on');box.showModal();skip.focus({preventScroll:true});v.currentTime=0;seek.value=0;start();wake()};
 const hide=done=>{
-  if(closing||!box.open)return;closing=true;const t=far;v.pause();document.documentElement.classList.remove('film-on');scrollTo({top:0,behavior:'instant'});box.classList.add('out');
-  setTimeout(()=>{box.close();box.classList.remove('out');line=null;write();open.focus({preventScroll:true});say.textContent=done?'That was one bar. We have more.':t<BREAK?'You left before it broke. It broke anyway.':'You have seen the relevant part.'},matchMedia('(prefers-reduced-motion: reduce)').matches?0:600)};
+  if(closing||!box.open)return;closing=true;const t=far;v.pause();document.documentElement.classList.remove('film-on');scrollTo({top:0,behavior:'instant'});box.classList.toggle('slow',!!done);box.classList.add('out');say.textContent='';under(false);
+  setTimeout(()=>{box.close();box.classList.remove('out','slow');line=null;write();open.focus({preventScroll:true});say.textContent=done?'That was one bar. We have more.':t<BREAK?'You left before it broke. It broke anyway.':'You have seen the relevant part.'},matchMedia('(prefers-reduced-motion: reduce)').matches?0:done?1750:600)};
 open.addEventListener('click',show);skip.addEventListener('click',()=>hide(false));play.addEventListener('click',toggle);v.addEventListener('click',toggle);
 box.addEventListener('cancel',e=>{e.preventDefault();hide(false)});
 sub.addEventListener('click',()=>{words=!words;sub.setAttribute('aria-pressed',words);write()});

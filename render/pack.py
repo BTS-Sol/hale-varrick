@@ -32,5 +32,6 @@ if __name__=='__main__':
         a=write(f'{out}/{sc}.hvp',[r[0] for r in R],nl); b=write(f'{out}/{sc}-s.hvp',[r[1] for r in R],nl)
         open(f'{out}/{sc}.webp','wb').write(R[0][2])
         if nf: open(f'{out}/{sc}-end.webp','wb').write(R[n-1][2])
+        elif sc.startswith('triad'): open(f'{out}/{sc}-closed.webp','wb').write(R[n-1][2])
         if sc in KEY: open(f'{out}/{sc}-key.webp','wb').write(enc(fit(grade(load(sc,round(KEY[sc]*(nl-1))),k),640),72))
         print(sc,nl,nf,'large',a,'small',b,'MB',flush=True)

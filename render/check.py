@@ -1,5 +1,5 @@
 """python check.py <desktop|phone> <what> ... : drives the local site in Edge and saves screenshots.
-what: hv-101 (hold, release, fail), hero, home, triad-mirage, top, full:<page>"""
+what: hv-101 (hold, release, fail), hero (the bar at the top of the catalogue), triad-mirage (on the first page), home:<page>"""
 import sys,asyncio,os; sys.stdout.reconfigure(encoding="utf8")
 from playwright.async_api import async_playwright
 OUT=os.path.expanduser('~/.hv-render/shots').replace('\\','/'); B=os.environ.get('BASE','http://127.0.0.1:8139/')
@@ -11,7 +11,7 @@ async def one(br,dev,what):
     shot=lambda k:pg.screenshot(path=f'{n}-{k}.jpg',type='jpeg',quality=82)
     try:
         if what.startswith('hv-') or what=='hero':
-            await pg.goto(B+('catalogue.html#'+what if what!='hero' else 'index.html')); await pg.evaluate("document.documentElement.style.scrollBehavior='auto'")
+            await pg.goto(B+('catalogue.html#'+what if what!='hero' else 'catalogue.html')); await pg.evaluate("document.documentElement.style.scrollBehavior='auto'")
             b=pg.locator(f'#{what} .load'); 
             if what!='hero' and dev=='phone': await pg.evaluate("id=>{const r=document.querySelector('#'+id+' .stage').getBoundingClientRect();scrollBy(0,r.top-90)}",what)
             await pg.wait_for_timeout(2500); await shot('0'); log.append(await pg.evaluate(STATE,what))
@@ -21,7 +21,7 @@ async def one(br,dev,what):
             await pg.evaluate(hold,what); await pg.wait_for_function("id=>{const e=document.getElementById(id);return e.querySelector('.say.end')||e.classList.contains('out')}",arg=what,timeout=int(dur*4000)); await pg.wait_for_timeout(200); await shot('2'); await pg.wait_for_timeout(1100); await pg.evaluate(up,what); await shot('3'); log.append(await pg.evaluate(STATE,what))
             await b.focus(); await pg.keyboard.press('Enter'); await pg.wait_for_timeout(300); log.append(await pg.evaluate(STATE,what))
         elif what.startswith('triad'):
-            await pg.goto(B+'catalogue.html'); await pg.evaluate("document.documentElement.style.scrollBehavior='auto'")
+            await pg.goto(B+'index.html'); await pg.evaluate("document.documentElement.style.scrollBehavior='auto'")
             for k,f in enumerate((0,.4,.8)): await pg.evaluate("([id,f])=>{const r=document.getElementById(id).getBoundingClientRect();scrollBy(0,r.top-68+f*Math.max(0,r.height-innerHeight+68))}",[what,f]); await pg.wait_for_timeout(1500 if not k else 800); await shot(str(k))
         else:
             page=what.split(':')[1] if ':' in what else 'index.html'; await pg.goto(B+page); await pg.evaluate("document.documentElement.style.scrollBehavior='auto'"); h=await pg.evaluate("document.documentElement.scrollHeight"); vh=VP[dev]['viewport']['height']; k=0; y=0
