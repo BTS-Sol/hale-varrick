@@ -16,19 +16,20 @@ if(location.hash){const t=document.getElementById(location.hash.slice(1));let mo
   addEventListener('load',()=>document.fonts.ready.then(()=>requestAnimationFrame(()=>{if(t&&!moved)t.scrollIntoView({behavior:'instant'})})))}
 
 /* Triads. The large pictures, unless the visitor is saving data. Without them the closed block stands still */
-const triadReel=(st,id)=>new HVReel($('canvas',st),A+'triad-'+id+(light||/2g|3g/.test((navigator.connection||{}).effectiveType)?'-s':'')+'.hvp',18),
-  still=(st,id)=>{const i=$('img',st),c=A+'triad-'+id+'-closed.webp';if(!i.src.endsWith(c))i.src=c};
+const slow=light||/2g|3g/.test((navigator.connection||{}).effectiveType),triadReel=(st,f,keep)=>new HVReel($('canvas',st),A+f+(slow?'-s':'')+'.hvp',keep),
+  still=(st,f)=>{const i=$('img',st),c=A+f+'-closed.webp';$$('source',st).forEach(e=>e.remove());if(!i.src.endsWith(c))i.src=c};
 
 /* The first picture of the home page closes by itself. Under the film it opens again and waits for its end */
 const front=$('#front');
 if(front&&!calm.matches){
-  const st=$('.stack',front),id=front.dataset.triad,r=triadReel(st,id);let p=0,pause=.7,raf=0,t0=0,held=false;
-  const loop=t=>{const dt=min(.05,(t-t0)/1000);t0=t;raf=0;if(r.dead)return still(st,id);
-    if(r.got){if(pause>0)pause-=dt;else if(!held){const q=min(1,p+dt/2.2);if(q*(r.load-1)<=r.got-1)p=q}
+  const st=$('.stack',front),tall=matchMedia('(max-aspect-ratio:1/1)'),file=()=>'front'+(tall.matches?'-p':'');let r=triadReel(st,file(),14),p=0,pause=.7,raf=0,t0=0,held=false;
+  const loop=t=>{const dt=min(.05,(t-t0)/1000);t0=t;raf=0;if(r.dead)return still(st,file());
+    if(r.got){if(pause>0)pause-=dt;else if(!held){const q=min(1,p+dt/2.6);if(q*(r.load-1)<=r.got-1)p=q}
       r.show(round((p<.5?2*p*p:1-2*(1-p)*(1-p))*(r.load-1)),held?-1:1)}
     if(held?r.at!==0:p<1||r.at<r.load-1)raf=requestAnimationFrame(loop)};
   const run=()=>{if(!raf){t0=performance.now();raf=requestAnimationFrame(loop)}};
   r.start();run();
+  tall.addEventListener('change',()=>{$('canvas',st).classList.remove('up');r.drop(true);r=triadReel(st,file(),14);p=0;r.start();run()});   /* a turned phone gets the other picture */
   document.addEventListener('hv-film',e=>{held=e.detail;if(held){p=0}else pause=1.1;r.start();run()})}
 
 /* The headline of the catalogue is the first specimen: the test bar and the words fail together */
@@ -69,10 +70,10 @@ if(peek&&matchMedia('(min-width:901px)').matches){
   new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen){if(!now)pick(rows[0]);run()}}).observe(peek)}
 
 /* Triads: the screen stays while the three layers close. On its own page (.lone) the closed block opens and names them */
-const stacks=$$('.triad').map(el=>{const st=$('.stack',el);return {el,st,pin:$('.pin',el),id:el.dataset.triad,lone:el.classList.contains('lone'),r:triadReel(st,el.dataset.triad),last:-1,on:false}});
+const stacks=$$('.triad').map(el=>{const st=$('.stack',el);return {el,st,pin:$('.pin',el),id:el.dataset.triad,lone:el.classList.contains('lone'),r:triadReel(st,'triad-'+el.dataset.triad,18),last:-1,on:false}});
 if(stacks.length&&!calm.matches){
   const io=new IntersectionObserver(es=>es.forEach(e=>{const s=stacks.find(s=>s.el===e.target);s.on=e.isIntersecting;if(s.on)s.r.start();else s.r.drop()}),{rootMargin:'60% 0px'});stacks.forEach(s=>io.observe(s.el));
-  const step=()=>{for(const s of stacks){if(!s.on)continue;if(s.r.dead){still(s.st,s.id);continue}if(!s.r.got)continue;
+  const step=()=>{for(const s of stacks){if(!s.on)continue;if(s.r.dead){still(s.st,'triad-'+s.id);continue}if(!s.r.got)continue;
       const b=s.el.getBoundingClientRect(),h=s.pin.offsetHeight,q=max(0,min(1,(nav.offsetHeight-b.top)/max(1,b.height-h)/.8)),p=s.lone?1-q:q,i=round(p*(s.r.load-1));
       if(s.r.got<s.r.load&&i>=s.r.got)continue;
       s.pin.style.setProperty('--p',p.toFixed(3));s.r.show(i,i>=s.last?1:-1);s.last=i}

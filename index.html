@@ -13,7 +13,7 @@
 <meta name="theme-color" content="#fafbfb">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-26 -50 366 366'%3E%3Crect x='-26' y='-50' width='366' height='366' fill='%23fafbfb'/%3E%3Cpath d='M8 240 86 74C98 48 116 62 136 48C176 20 232 22 272 74' fill='none' stroke='%23101418' stroke-width='40' stroke-linejoin='round'/%3E%3Ccircle cx='280' cy='96' r='44' fill='%23d9480f'/%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/plex-condensed-600.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css?v=4">
+<link rel="stylesheet" href="css/site.css?v=5">
 </head>
 <body class="over">
 <a class="skip" href="#main">Skip to content</a>
@@ -24,8 +24,8 @@
 </nav>
 <main id="main">
 
-<section id="front" data-triad="hearth" aria-labelledby="front-h">
-  <div class="stack"><picture><source media="(prefers-reduced-motion:reduce)" srcset="assets/renders/triad-hearth-closed.webp"><img src="assets/renders/triad-hearth.webp" width="900" height="900" alt="" fetchpriority="high" decoding="async"></picture><canvas aria-hidden="true"></canvas></div>
+<section id="front" aria-labelledby="front-h">
+  <div class="stack"><picture><source media="(prefers-reduced-motion:reduce) and (max-aspect-ratio:1/1)" srcset="assets/renders/front-p-closed.webp" width="1200" height="1600"><source media="(prefers-reduced-motion:reduce)" srcset="assets/renders/front-closed.webp"><source media="(max-aspect-ratio:1/1)" srcset="assets/renders/front-p.webp" width="1200" height="1600"><img src="assets/renders/front.webp" width="2160" height="1080" alt="" fetchpriority="high" decoding="async"></picture><canvas aria-hidden="true"></canvas></div>
   <h1 id="front-h"><span>Everything fails.</span> <span>We&nbsp;know when.</span></h1>
   <div class="trial"><a class="btn" href="#triads">See the Triads</a><button type="button" class="btn quiet" id="film-open" aria-haspopup="dialog">Play the film <small>76 seconds, with sound</small></button><p id="front-say" role="status"></p><ul class="four" aria-label="The four Triads"><li><a href="bulwark.html">Bulwark</a></li><li><a href="mirage.html">Mirage</a></li><li><a href="hearth.html">Hearth</a></li><li><a href="vigil.html">Vigil</a></li></ul></div>
 </section>
@@ -129,7 +129,7 @@
 </div></footer>
 <p id="note" role="status"></p>
 <script src="js/reel.js?v=1" defer></script>
-<script src="js/site.js?v=3" defer></script>
+<script src="js/site.js?v=4" defer></script>
 <script src="js/film.js?v=2" defer></script>
 </body>
 </html>

@@ -15,7 +15,7 @@ class S(http.server.SimpleHTTPRequestHandler):
 T={p:open(f'{ROOT}/{p}.html',encoding='utf8').read() for p in PAGES}; ID={p:re.findall(r'\sid="([^"]+)"',t) for p,t in T.items()}; miss=[]
 for p,t in T.items():
     if len(ID[p])!=len(set(ID[p])): miss.append((p,'id used twice'))
-    for h in re.findall(r'(?:href|src|srcset|data-src|data-captions)="([^"]+)"',t):
+    for h in re.findall(r'(?:href|src|data-src|data-captions)="([^"]+)"',t)+[c.split()[0] for l in re.findall(r'srcset="([^"]+)"',t) for c in l.split(',')]:
         if re.match(r'https?:|data:',h): continue
         f,_,a=h.partition('#'); f=f.split('?')[0]; q=(f or p+'.html')
         if not os.path.exists(f'{ROOT}/{q}') or a and a not in ID[q[:-5]]: miss.append((p,h))

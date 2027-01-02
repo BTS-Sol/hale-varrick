@@ -1,8 +1,11 @@
-"""Large single stills and the sharing image. python stills.py <out folder>"""
+"""Large single stills and the sharing image. python stills.py <out folder> [hall]. With "hall" only the entrance hall on Ceres."""
 import os,sys,cv2,numpy as np,pack
 from PIL import Image,ImageDraw,ImageFont
 out=sys.argv[1]; S=os.path.expanduser('~/.hv-render/stills').replace('\\','/')
 def sv(name,im,q): open(f'{out}/{name}','wb').write(pack.enc(im,q)); print(name,im.shape)
+if 'hall' in sys.argv:
+    O=os.path.expanduser('~/.hv-render/out').replace('\\','/'); a=pack.grade(cv2.imread(f'{O}/hall/0000.png'),.16); p=pack.grade(cv2.imread(f'{O}/hall-p/0000.png'),.16)
+    sv('hall.webp',a,82); sv('hall-m.webp',pack.fit(a,1280),80); sv('hall-p.webp',pack.fit(p,1200),80); sys.exit()
 h=pack.grade(cv2.imread(f'{S}/hero/0100.png'),.35); sv('wreckage.webp',pack.fit(h,1600),76)
 t=pack.grade(cv2.imread(f'{S}/hv-204/0052.png'),.6); sv('threshold.webp',t,74)
 
