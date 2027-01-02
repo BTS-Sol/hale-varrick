@@ -76,11 +76,19 @@ Auf `index.html` nach „From enquiry to delivery“, als ruhige Tabelle. Am Han
 | --- | --- | --- |
 | Patience | 140 years | Still on its way |
 | Reasonable Hope | 212 years | Still on its way |
-| Second Opinion | 305 years | Still on its way. The destination has since closed |
+| Second Opinion | 305 years | Still on its way. The destination was a misreading |
 | Prior Arrangement | 388 years | Still on its way. Has been overtaken |
 | (geschwärzt) | Not stated | Still on its way |
 
+Direkt unter der Tabelle, als kurzer Absatz mit der Überschrift „Second Opinion“:
+
+> She left some six hundred years ago with the best shielding of her time. It performs exactly as stated. Ninety years ago it emerged that the planet she is bound for does not exist. It was an error of observation, made by a company that prefers not to be named. Word has been sent and will reach the crew in about forty years. We are pleased to confirm that the shielding will last until they arrive.
+
+Ganz zum Schluss:
+
 > The warranty covers the entire voyage. Claims are accepted in person.
+
+Die Zahlen passen zusammen, bitte nicht einzeln ändern: Das Schiff fliegt mit rund einem Fünftel der Lichtgeschwindigkeit, und die Nachricht muss es erst einholen.
 
 „Has been overtaken“ spielt auf die Tunnel an, die erst nach der Abreise erschlossen wurden. Nicht erklären.
 
