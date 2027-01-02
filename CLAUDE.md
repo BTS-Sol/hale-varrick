@@ -26,7 +26,10 @@ The owner writes in German: answer in German. Everything on the site is in Engli
 - Today the company is above all a supplier. Its main product are the four Triads: finished systems, each with a limit. Research comes second, and the single materials with it.
 - Headquarters on Ceres, in the belt between Mars and Jupiter. In the entrance hall lies the Prosperity, the first complete ship the company examined. She did not pass, and her owner later made a present of her.
 - Contracts with extraction and prospecting companies, who find the raw material. Hale & Varrick tells them what it is worth.
-- Began as an independent assay office after failures in asteroid mining. A supplier lost its value through a Hale & Varrick report and was then acquired. Investment in exploration companies led to two materials, Halter and Relent, and those to the partnership with TNS.
+- History, in this order: two engineers, Edmund Hale and Konrad Varrick, found an independent assay company after failures in asteroid mining. They examine a complete ship, the Prosperity, and buy the ruined maker of her coating, Lindqvist Composites. Hale holds back their first own material (Relent) for a year, then it breaks exactly at the stated value: the origin of the slogan. Later the carriers of the Constancy class fail, their supplier Castellan Foundries is ruined and bought. Then colony ships (most are still on their way), then tunnels, settlers and pirates (Halter), then alliances and other species.
+- Hale & Varrick is clearly older than TNS. TNS was founded as Stellar Shipyards when the age of the pirates ended, and only then became a client.
+- Pale Meridian Expeditions came late. One of their samples is the pigment in Tithe, and its origin stays removed. Tithe itself is older.
+- The Varrick family leads the company and owns most of it. Banks hold the rest and have no seat on the board.
 - Divisions: Assay, Threshold Laboratories (closed test site: Proving Ground North), Quality Assurance, Operations, Client Desk. There is no "Sales".
 - No armed forces. Supplies most sides of most questions.
 - Partners: Tactical Negotiation Solutions (https://bts-sol.github.io/TNS/, division AEGIS Protection) and Pale Meridian Expeditions. The terms are confidential.
