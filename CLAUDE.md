@@ -24,7 +24,9 @@ The owner writes in German: answer in German. Everything on the site is in Engli
 ## Fixed facts
 
 - Today the company is above all a supplier. Its main product are the four Triads: finished systems, each with a limit. Research comes second, and the single materials with it.
-- Headquarters on Ceres, in the belt between Mars and Jupiter. In the entrance hall lies the Prosperity, the first complete ship the company examined. She did not pass, and her owner later made a present of her.
+- Headquarters on Ganymede, the largest moon of Jupiter and of the solar system. Jupiter stands in the window. In the entrance hall lies the Prosperity, the first complete ship the company examined. She did not pass, and her owner later made a present of her.
+- The Eurasian Office of Orbital Standards (EOOS) had certified the Prosperity, from the pier. Today it tests according to the methods of Hale & Varrick. Who the inspector was is removed, and where he works now is never explained.
+- Ships under warranty are still on their way. The numbers about the Second Opinion belong together (a fifth of the speed of light, and the message has to catch up with her): never change one alone. Why the Prior Arrangement has been overtaken is not explained.
 - Contracts with extraction and prospecting companies, who find the raw material. Hale & Varrick tells them what it is worth.
 - History, in this order: two engineers, Edmund Hale and Konrad Varrick, found an independent assay company after failures in asteroid mining. They examine a complete ship, the Prosperity, and buy the ruined maker of her coating, Lindqvist Composites. Hale holds back their first own material (Relent) for a year, then it breaks exactly at the stated value: the origin of the slogan. Later the carriers of the Constancy class fail, their supplier Castellan Foundries is ruined and bought. Both founders leave the Board at a little over 100, which counts as very early: people live to about 170, even without cybernetic implants. Then colony ships (most are still on their way), then tunnels, settlers and pirates (Halter), then alliances and other species.
 - Hale & Varrick is clearly older than TNS. TNS was founded as Stellar Shipyards when the age of the pirates ended, and only then became a client.
@@ -68,10 +70,10 @@ Rules for materials:
 
 | Page | Content |
 | --- | --- |
-| `index.html` | Sells. First picture, one sentence, the four Triads (a screen each), research in short, three letters, misconceptions, partnerships, supply, contact |
+| `index.html` | Sells. First picture, one sentence, the four Triads (a screen each), research in short, three letters, misconceptions, partnerships with the logos, supply, ships under warranty, contact |
 | `bulwark.html`, `mirage.html`, `hearth.html`, `vigil.html` | One per Triad: picture, text, limit with three curves, its three materials, its letter, the next Triad. All four are built alike: change them together |
 | `catalogue.html` | Research: the test bar, the index of the sixteen materials, the test bench. The only page that lists the materials |
-| `company.html` | Company, history, divisions, headquarters with the picture of the entrance hall, suppliers, all letters |
+| `company.html` | Company, history, divisions, headquarters with the picture of the entrance hall and the old certificate, suppliers, all letters |
 
 - On the first page a Triad gets its name, one line, its limit and a link. Every further word belongs on its own page.
 - Navigation and footer stand in every page and must be changed in all eight.
@@ -84,6 +86,7 @@ Rules for materials:
 - Light, cool and tidy, like a test laboratory. The counterpart to the near-black TNS site. Dark rooms are the exception: only where a material works with light, heat or radiation (`.dim`).
 - The rendered pictures carry the pages: full-bleed, no frames, no shadows, no overlays on top of the specimen. The room around a picture takes its tone, and the picture fades into it.
 - Orange (`--limit`) marks the limit of something. Do not use it for buttons, links or decoration.
+- Logos of others (`assets/logos/`, letters as paths, `currentColor`) are written into the HTML and always have the colour of the text, never their own: the orange of TNS is too close to ours. The one exception is the certificate of the Office on `company.html` (`.form`): warm paper, blue-green ink, its seal at a slight angle.
 - IBM Plex Sans Condensed for headings and names, IBM Plex Sans for text. Both are served from `assets/fonts/`.
 - The logo is a load curve that ends in an orange point. Every material has its own curve in the same style.
 
@@ -93,7 +96,7 @@ Rules for materials:
 - `js/specimens.js`: one entry per material with button text, duration, `elastic` (load up to which it recovers), reading and replies.
 - `js/reel.js`: plays a rendered sequence on a canvas. Streams the file, decodes a few frames ahead, keeps few in memory.
 - `js/bench.js`: hold, release, recover, fail. The load picks the frame. Works with pointer, touch and keyboard, on desktop also by holding the picture itself. Without the sequence (for example opened as a file) it falls back to stills.
-- `js/site.js`: menu, the first picture of the home page (Triad Hearth in large, closes by itself, then its cells wake up; `front` landscape, `front-p` upright), the bar and headline that fail together at the top of the catalogue, stage beside the index of materials, Triads, rail in the catalogue, replies to clicks on removed passages, contact form.
+- `js/site.js`: menu, the first picture of the home page (Triad Hearth in large, closes by itself, then its cells wake up; `front` landscape, `front-p` upright), the bar and headline that fail together at the top of the catalogue, stage beside the index of materials, Triads, rail in the catalogue, replies to clicks on removed passages (`data-answer` on the button gives one of them its own reply), the logo of TNS that turns into Stellar Shipyards for a moment, contact form.
 - Triads: `.triad` is higher than the window, its `.pin` stays and the scroll position picks the frame, on phones as well. On the first page the layers close. On its own page (`.lone`) the closed block opens and names its layers. A sequence loads when its Triad is almost in the window. With `prefers-reduced-motion` the closed still (`-closed.webp`) stands there.
 - The room beside a Triad takes its colours from the edge of the picture (`--air` in `css/site.css`, on upright screens the gradient behind `.stack`). New renders need new colours. On upright screens the size of the picture (`--s`) follows from the room left above the words, so that the whole Triad is always visible. The first picture fills the window instead: landscape it is cropped from the left, upright its size (`--w`) follows from the same room and its floor runs on under the words. `assets/img/grain.png` breaks up the steps in its soft gradients.
 - `js/film.js`: the film in `index.html` (`<dialog id="film">`). Loads nothing before the click and plays with sound. It ends on the whole test bar, which dissolves slowly into the first picture of the page. The Triad there waits open under the film and closes afterwards (event `hv-film`). The caption track has ids: `seen-` marks words that already stand in the picture. Test it with `render/check_film.py`, because `python -m http.server` cannot jump inside a video.
@@ -104,7 +107,7 @@ Rules for materials:
 ## Renders
 
 - `render/` holds the Blender scenes as Python (module `bpy`, Cycles). It is not loaded by the site.
-- One scene per material: `s_hv_101.py` and so on, plus `s_hero.py` and `s_front.py` (both landscape and `--portrait`), `triads.py` and `s_hall.py` (the entrance hall on Ceres with the Prosperity, one still, both formats). `hvlib.py` has the two rooms (`lab()` light, `chamber()` dark), materials and helpers. Each scene has `load` frames up to the limit and `fail` frames after it (30 per second).
+- One scene per material: `s_hv_101.py` and so on, plus `s_hero.py` and `s_front.py` (both landscape and `--portrait`), `triads.py` and `s_hall.py` (the entrance hall on Ganymede with the Prosperity, one still, both formats). `hvlib.py` has the two rooms (`lab()` light, `chamber()` dark), materials and helpers. Each scene has `load` frames up to the limit and `fail` frames after it (30 per second).
 - Look at single frames first: `python render.py hv-204 --frames 0,60,103 --res 640 --samples 40`. Then all: `python render.py hv-204 --skip --samples 40`. 40 samples are enough, the denoiser does the rest.
 - Pack for the site: `python pack.py ../assets/renders hv-204`. This writes per scene `.hvp` (960 px), `-s.hvp` (720 px, phones), a first, a last (`-end`) and a key (`-key`) still, for a Triad the closed block (`-closed`).
 - The first picture of the home page: `python render.py front --res 2160 --samples 48`, `python render.py front --portrait --res 1200 --samples 48`, then `python pack.py ../assets/renders front front-p`. The entrance hall: `python render.py hall --frames 0 --res 2400 --samples 320`, the same with `--portrait --res 1440`, then `python stills.py ../assets/renders hall`.

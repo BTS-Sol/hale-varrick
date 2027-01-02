@@ -91,7 +91,28 @@ if(entries.length&&matchMedia('(min-width:1100px)').matches){
 /* Removed passages */
 const note=$('#note');let asked=0,hide;
 const lines=['You have not been cleared to read this.','Still not cleared.','The length of the mark bears no relation to the length of the passage. You were told this.','Your persistence has been noted, and filed.'];
-document.addEventListener('click',e=>{if(!e.target.closest('button.cut')||!note)return;note.textContent=lines[Math.min(asked++,lines.length-1)];note.classList.add('show');clearTimeout(hide);hide=setTimeout(()=>note.classList.remove('show'),4200)});
+document.addEventListener('click',e=>{const b=e.target.closest('button.cut');if(!b||!note)return;note.textContent=b.dataset.answer||lines[Math.min(asked++,lines.length-1)];note.classList.add('show');clearTimeout(hide);hide=setTimeout(()=>note.classList.remove('show'),4200)});
+
+/* The logo of TNS becomes the one it had before, and comes back. The stripes and the hull plates have the same slope:
+   the short stripes and the first long one become plates, the second long one splits into the frames of the plate that is still missing.
+   Every shape is a list of points, one list for each logo. They move along the height first and then along the width, so that no two plates touch. */
+const tns=$('#tns');
+if(tns){const K=Math.tan(Math.PI/9),mark=$('.mark',tns),[a,b]=tns.querySelectorAll('clipPath path'),say=$('#tns-was'),rest=mark.getAttribute('d');
+  const S=(x,y)=>(19.23+.9615*(18.2+x-y*K)).toFixed(2)+' '+(1.92+.9615*y).toFixed(2),T=([x,y])=>{const v=(y*5.1111+2.08)/.9615;return[(x*5.1111-19.23)/.9615-18.2+v*K,v]};
+  const ease=q=>(q=Math.min(1,Math.max(0,q)))<.5?4*q**3:1-(2-2*q)**3/2;
+  const line=(p,q,n)=>Array.from({length:n},(_,i)=>[p[0]+(q[0]-p[0])*i/(n-1),p[1]+(q[1]-p[1])*i/(n-1)]);
+  const arc=(x,y,r,f,t,n=32)=>Array.from({length:n},(_,i)=>{const w=(f+(t-f)*i/(n-1))*Math.PI/180;return[x+r*Math.cos(w),y+r*Math.sin(w)]});
+  const shapes=[[[[0,0],...line([4.26,0],[0,11.7],32)],[[0,0],...arc(0,0,48,0,90)]],
+    [[[3.03,18],...line([7.28,18],[13.83,0],26),...line([13.83,0],[9.58,0],6)],[[0,100],...arc(0,100,48,0,-90)]],
+    [[[26,18],...line([22.18,18],[26,7.51],32)],[[100,100],...arc(100,100,48,180,270)]],
+    ...[46,36,24,12].map((r,i)=>{const l=19.16+i*1.0625,m=l+1.0625+(i<3?.3:0);return[[...line([l,0],[l-6.55,18],32),...line([m-6.55,18],[m,0],32)],[...arc(100,0,r+2.25,180,90),...arc(100,0,r-2.25,90,180)]]})
+  ].map(([p,q])=>[p.map(T),q]);
+  let at=0,frame,back;
+  const draw=()=>{const h=ease(at/.72),w=ease((at-.28)/.72);mark.setAttribute('d',at?shapes.map(([p,q])=>'M'+p.map((c,i)=>S(c[0]+(q[i][0]-c[0])*w,c[1]+(q[i][1]-c[1])*h)).join('L')+'Z').join(''):rest);
+    const e=136+616*ease(at),t=e+60*K,u=e-60*K;b.setAttribute('d',`M-60-10H${t}L${u} 110H-60Z`);a.setAttribute('d',`M${t}-10H900V110H${u}Z`)};
+  const go=to=>{cancelAnimationFrame(frame);const from=at,t0=performance.now();tns.classList.toggle('was',!!to);if(calm.matches){at=to;return draw()}
+    const step=t=>{at=to?Math.min(1,from+Math.max(0,t-t0)/700):Math.max(0,from-Math.max(0,t-t0)/700);draw();if(at!==to)frame=requestAnimationFrame(step)};frame=requestAnimationFrame(step)};
+  tns.addEventListener('click',()=>{clearTimeout(back);say.textContent='Formerly Stellar Shipyards. We knew them when they were smaller.';say.classList.add('show');go(1);back=setTimeout(()=>{go(0);say.classList.remove('show');back=setTimeout(()=>say.textContent='',300)},3000)})}
 
 /* Enquiries. Nothing is sent and nothing is stored. */
 const form=$('#enquiry');

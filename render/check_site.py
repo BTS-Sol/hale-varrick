@@ -19,7 +19,7 @@ for p,t in T.items():
         if re.match(r'https?:|data:',h): continue
         f,_,a=h.partition('#'); f=f.split('?')[0]; q=(f or p+'.html')
         if not os.path.exists(f'{ROOT}/{q}') or a and a not in ID[q[:-5]]: miss.append((p,h))
-ok('all links, anchors and files',not miss,miss[:6]); v={}
+ok('headquarters on Ganymede, everywhere',not [p for p,t in T.items() if 'Ceres' in t]); ok('all links, anchors and files',not miss,miss[:6]); v={}
 for t in T.values():
     for x in re.findall(r'(?:css|js)/[\w.]+\?v=\d+',t): v.setdefault(x.split('?')[0],set()).add(x)
 ok('one version number per file',all(len(x)==1 for x in v.values()),[x for x in v.values() if len(x)>1])
@@ -39,6 +39,9 @@ with sync_playwright() as pw:
             g.goto(BASE+'index.html'); g.locator(f'#triad-{t} .btn').click(); g.wait_for_url(f'**/{t}.html'); got=[]
             for m in ms: g.goto(f'{BASE}{t}.html'); g.locator(f'.trio a[href$="hv-{m}"]').click(); g.wait_for_url(f'**/catalogue.html#hv-{m}'); g.wait_for_timeout(500); y=g.evaluate("m=>document.getElementById('hv-'+m).getBoundingClientRect().top",m); back=g.locator(f'#hv-{m} .used').get_attribute('href'); got.append(abs(y-68)<40 and back==t+'.html')
             ok(f'{t}: one click to its page, one more to each material, and back',all(got),got)
+        g.goto(BASE+'index.html'); g.locator('#tns').scroll_into_view_if_needed(); g.wait_for_timeout(700); q="[...document.querySelectorAll('#partnerships h3,#supply h2')].map(e=>Math.round(e.getBoundingClientRect().top+scrollY))"; d="document.querySelector('#tns .mark').getAttribute('d')"; was,y=g.evaluate(d),g.evaluate(q)
+        g.click('#tns'); g.wait_for_timeout(1100); mid=g.evaluate(d)!=was and 'Formerly' in g.text_content('#tns-was') and g.evaluate(q)==y; g.wait_for_timeout(3200); ok('the logo of TNS changes, comes back, and nothing moves',mid and g.evaluate(d)==was and not g.text_content('#tns-was'))
+        g.goto(BASE+'company.html'); g.click('.form .cut'); ok('the inspector gets his own answer','no longer with the Office' in g.text_content('#note'))
         ok('no errors',not err,err[:3]); c.close()
         c=b.new_context(viewport=dict(width=w,height=h),reduced_motion='reduce'); g=c.new_page(); net=[]; g.on('request',lambda r:net.append(r.url)); g.goto(BASE+'index.html'); g.wait_for_timeout(600); g.evaluate("document.querySelectorAll('.stack img').forEach(i=>i.loading='eager')"); g.wait_for_timeout(400); q=g.evaluate("[...document.querySelectorAll('.stack img')].every(i=>i.currentSrc.endsWith('closed.webp'))"); ok('no motion: closed stills, no sequence',q and not any('.hvp' in u for u in net)); c.close()
     b.close()

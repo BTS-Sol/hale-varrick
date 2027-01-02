@@ -1,4 +1,4 @@
-"""The entrance hall on Ceres. In it lies the Prosperity: burst, peeling, badly built. Everything around her is immaculate.
+"""The entrance hall on Ganymede. In it lies the Prosperity: burst, peeling, badly built. Everything around her is immaculate.
 One still, landscape and --portrait (frame 0). Metres. The ship is built along x, her nose at -x, the side with the name faces -y."""
 from hvlib import *
 import tempfile

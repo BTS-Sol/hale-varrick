@@ -1,4 +1,4 @@
-"""Large single stills and the sharing image. python stills.py <out folder> [hall]. With "hall" only the entrance hall on Ceres."""
+"""Large single stills and the sharing image. python stills.py <out folder> [hall]. With "hall" only the entrance hall on Ganymede."""
 import os,sys,cv2,numpy as np,pack
 from PIL import Image,ImageDraw,ImageFont
 out=sys.argv[1]; S=os.path.expanduser('~/.hv-render/stills').replace('\\','/')

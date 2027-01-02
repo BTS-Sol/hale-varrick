@@ -5,7 +5,7 @@ Hier legt Claude aus dem Chat neue Aufträge ab. Wenn der Inhaber sagt, dass es 
 | Auftrag | Stand |
 | --- | --- |
 | `01-triads-first.md` | erledigt |
-| `02-partners-and-depth.md` | **offen**, Schritt 1 ist als Nächstes dran |
+| `02-partners-and-depth.md` | **offen**, Schritt 1 erledigt, Schritt 2 ist als Nächstes dran |
 
 So geht es:
 
